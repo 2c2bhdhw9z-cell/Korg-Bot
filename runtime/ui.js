@@ -84,6 +84,15 @@
                 Object.keys(live).forEach(key => { delete live[key]; });
                 Object.assign(live, original);
                 live[SETTINGS_ROW] = settingsRow();
+                // Also inject ROUTE and custom screens if Discord expects them
+                live["RAIN_CUSTOM_PAGE"] = {
+                    type: "route",
+                    useTitle: () => "Korg",
+                    screen: {
+                        route: "RAIN_CUSTOM_PAGE",
+                        getComponent: () => Settings
+                    }
+                };
             } catch (error) { noteSettings(`settings row failed: ${String(error && error.message || error)}`); }
         }
         rebuild();
