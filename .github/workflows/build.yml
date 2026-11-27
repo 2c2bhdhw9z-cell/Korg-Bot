@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -43,7 +46,7 @@ jobs:
 
       - name: Build (Release, unsigned)
         run: |
-          set -euo pipefail
+          set -o pipefail
           xcodebuild \
             -project ParticleLab.xcodeproj \
             -scheme ParticleLab \
@@ -54,7 +57,26 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build
+            build 2>&1 | tee build.log
+
+      - name: Publish build log
+        if: failure()
+        run: |
+          set -uo pipefail
+          mkdir -p ci
+          {
+            echo "run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "--- errors ---"
+            grep -nE "(error:|BUILD FAILED|The following build commands failed)" build.log | head -400 || true
+            echo "--- tail ---"
+            tail -150 build.log || true
+          } > ci/last-build.log 2>&1
+          git config user.email "ci@particlelab.dev"
+          git config user.name "Particle Lab CI"
+          git checkout -B ci-build-log || exit 0
+          git add -f ci/last-build.log || exit 0
+          git commit -m "ci: capture build log [skip ci]" || exit 0
+          git push --force origin ci-build-log || exit 0
 
       - name: Package IPA
         run: |
