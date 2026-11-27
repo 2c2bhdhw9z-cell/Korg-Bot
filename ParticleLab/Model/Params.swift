@@ -239,8 +239,8 @@ struct SimParams: Codable, Hashable {
 
     func normalized() -> SimParams {
         var copy = self
-        copy.forces.attractors = copy.forces.attractors.paddedAttractors()
-        copy.render.palette = copy.render.palette.paddedPalette()
+        copy.forces.attractors = copy.forces.paddedAttractors()
+        copy.render.palette = copy.render.paddedPalette()
         copy.physics.substeps = min(max(copy.physics.substeps, 1), 4)
         copy.forces.curlOctaves = min(max(copy.forces.curlOctaves, 1), 3)
         copy.spawn.shape = min(max(copy.spawn.shape, 0), 5)
