@@ -1,0 +1,15 @@
+# Xcode / XcodeGen
+ParticleLab.xcodeproj/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Artifacts
+Payload/
+*.ipa
+*.dSYM.zip
+
+# macOS
+.DS_Store
